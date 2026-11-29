@@ -31,15 +31,83 @@
           </div>
       </section>
       <!-- EKRAN: how to play -->
-      <section class="screen" data-screen="howtoplay" hidden>
-          <h1 data-i18n="howtoplay.title">How to play</h1>
-          <h2 data-i18n="howtoplay.ch1Title">Introduction</h2>
-          <h2 data-i18n="howtoplay.ch2Title">Hosting</h2>
-          <h2 data-i18n="howtoplay.ch3Title">Game objective</h2>
-          <h2 data-i18n="howtoplay.ch4Title">Mapper</h2>
-          <h2 data-i18n="howtoplay.ch5Title">Explorer</h2>
-          <button type="button" id="howtoplay-back" class="secondary" data-i18n="howtoplay.back">Back</button>
-      </section>
+      <section class="screen htp-screen" data-screen="howtoplay" hidden>
+        <header class="htp-header">
+        <h1 data-i18n="howtoplay.title">How to play</h1>
+        <button type="button" id="howtoplay-back" class="secondary" data-i18n="howtoplay.back">Back</button>
+      </header>
+
+      <div class="htp-layout">
+        <!-- Lewy panel z rozdziałami -->
+        <nav class="htp-nav" aria-label="Chapters">
+          <label for="ch-1" class="htp-nav-item" data-i18n="howtoplay.ch1Title">Introduction</label>
+          <label for="ch-2" class="htp-nav-item" data-i18n="howtoplay.ch2Title">Game objective</label>
+          <label for="ch-3" class="htp-nav-item" data-i18n="howtoplay.ch3Title">Hosting</label>
+          <label for="ch-4" class="htp-nav-item" data-i18n="howtoplay.ch4Title">Mapper</label>
+          <label for="ch-5" class="htp-nav-item" data-i18n="howtoplay.ch5Title">Explorer</label>
+          <label for="ch-6" class="htp-nav-item" data-i18n="howtoplay.ch6Title">Leaderboard</label>
+        </nav>
+
+        <!-- Prawa strona: widoczny tylko jeden zaznaczony rozdział -->
+        <div class="htp-content">
+          <input type="radio" name="htp-chapter" id="ch-1" class="htp-radio" checked>
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch1Title">Introduction</h2>
+            <p data-i18n="howtoplay.ch1Desc">Find-a-way is a two-player co-op game where one player sees the full layout and the other navigates through it. Check out the basics below.</p>
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-2" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch2Title">Game objective</h2>
+            <p>
+              <span data-i18n="howtoplay.ch2Desc1">Work together to escape the maze as fast as possible. Reach the exit</span>
+              <span class="nowrap"> <img src="/public/marks/exit.png" alt="exit" class="inline-icon"></span>
+              <span data-i18n="howtoplay.ch2Desc2">and watch out for traps</span>
+              <span class="nowrap"> <img src="/public/marks/warning.png" alt="trap" class="inline-icon"></span>
+              <span data-i18n="howtoplay.ch2Desc3">— only the Explorer can see them.</span>
+            </p>
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-3" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch3Title">Hosting</h2>
+            <p data-i18n="howtoplay.ch3Desc1">
+              The host enters a nickname, creates a lobby, copies the room code, and shares it with the other player:
+            </p>
+            <img src="/public/howtoplay/host.gif" alt="Host creates lobby" class="tutorial-gif"><br>
+            <p data-i18n="howtoplay.ch3Desc2">
+              The second player enters the code to join the lobby:
+            </p>
+            <img src="/public/howtoplay/join.gif" alt="Player joins lobby" class="tutorial-gif"><br>
+            <p data-i18n="howtoplay.ch3Desc3">Once both players are in, the host picks the difficulty and roles, then starts the match.</p>
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-4" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch4Title">Mapper</h2>
+            <p data-i18n="howtoplay.ch4Desc">
+              As the Mapper, you see the entire map and can rotate tiles by clicking their left or right side. You cannot see the Explorer or traps, so keep communicating to stay on the same page. Here is how it looks in action:
+            </p>
+            <img src="/public/howtoplay/mapper.gif" alt="Mapper gameplay" class="tutorial-gif">
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-5" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch5Title">Explorer</h2>
+            <p data-i18n="howtoplay.ch5Desc">
+              As the Explorer, you only see the tiles right next to you, along with traps that are hidden from the Mapper. Move using WASD (you can rebind keys in the settings) or arrows below. It looks like this:
+            </p>
+            <img src="/public/howtoplay/trap.gif" alt="Explorer gameplay" class="tutorial-gif">
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-6" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch6Title">Leaderboard</h2>
+            <p data-i18n="howtoplay.ch6Desc">The fastest times for each difficulty level are saved on the leaderboard. Beat existing records to claim a spot at the top. Simple?</p>
+          </article>
+        </div>
+      </div>
+    </section>
       <!-- EKRAN: settings -->
       <section class="screen" data-screen="settings" hidden>
         <h2 data-i18n="settings.title">Settings</h2>

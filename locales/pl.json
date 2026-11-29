@@ -70,10 +70,21 @@
   "howtoplay": {
     "title": "Jak grać",
     "ch1Title": "Wstep",
-    "ch2Title": "Hostowanie",
-    "ch3Title": "Cel gry",
+    "ch1Desc": "Find-a-way jest gra kooperacyjna dla dwóch graczy, w której jedna osoba widzi cała mape, a druga po niej nawiguje. W innych rozdziałach znajdziesz informacje przydatne na poczatek.",
+    "ch2Title": "Cel gry",
+    "ch2Desc1": "Pracujcie razem, aby uciec z labiryntu w najkrótszym czasie. Dotrzyjcie do wyjścia ",
+    "ch2Desc2": "i uważajcie na pułapki ",
+    "ch2Desc3": "tylko Eksplorer może je zobaczyć.",
+    "ch3Title": "Hostowanie",
+    "ch3Desc1": "Host wpisuje nazwe użytkownika, tworzy pokój, a nastepnie kopiuje kod pokoju i podaje je drugiej osobie.",
+    "ch3Desc2": "Druga osoba wpisuje podany kod i dołacza do pokoju.",
+    "ch3Desc3": "Gdy dwóch graczy znajduje sie w pokoju host może wybrać role oraz poziom trudności i rozpoczać gre.",
     "ch4Title": "Mapper",
+    "ch4Desc": "Jako Mapper widzisz cała mape i możesz obracać kafelki - kliknięcie w lewa cześć kafelka obróci go w lewo, a kliknięcie w prawa cześć w prawo. Nie widzisz ani Explorera, ani pułapek, wiec musisz polegać na informacjach otrzymanych od drugiego gracza. Tak wyglada perspektywa Mappera:",
     "ch5Title": "Eksplorer",
+    "ch5Desc": "Jako Eksplorer widzisz tylko kafelki bezpośrednio obok ciebie oraz pułapki znajdujace sie na nich. Poruszasz sie za pomoca klawiszy AWSD (również QEZC na poziomie trudności Ekspert) (możesz je zmienić w ustawieniach) oraz strzałek znajdujacych sie pod ekranem. Wyglada to tak:",
+    "ch6Title": "Tabela wyników",
+    "ch6Desc": "Najlepsze wyniki w każdym z poziomów sa upamietniane w tabeli wyników. Pobij aktualne wyniki, aby zajać w niej miejsce. Proste?",
     "back": "Wyjdź"
   },
     "settings": {

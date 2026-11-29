@@ -108,6 +108,147 @@
 
     :focus-visible { outline: 3px solid var(--exit); outline-offset: 2px; }
 
+
+    .inline-icon {
+      display: inline-block;
+      width: auto;
+      height: 1.1em;          /* dopasowuje się do wysokości tekstu */
+      vertical-align: -0.15em; /* delikatne wycentrowanie względem linii tekstu */
+      image-rendering: pixelated; /* super ostre krawędzie dla pixel-artu */
+    }
+
+    /* --- H2P --- */
+    .htp-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: min(960px, 95vw);
+      max-height: 88vh;       /* chroni przed wychodzeniem poza wysokość ekranu */
+      margin-inline: auto;
+      padding: 1.25rem;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .htp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .htp-layout {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr); /* minmax(0, 1fr) nie pozwala rozpychać kolumny */
+      gap: 1.5rem;
+      align-items: start;
+      min-height: 0;          /* potrzebne do poprawnego przewijania prawej strony */
+      flex: 1;
+    }
+
+    /* Lewy panel */
+    .htp-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .htp-nav-item {
+      padding: 0.55rem 0.75rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      user-select: none;
+      word-break: break-word;
+    }
+
+    .htp-nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Prawa strona — jeden wybrany rozdział */
+    .htp-content {
+      min-width: 0;           /* zapobiega nachodzeniu tekstu na lewą kolumnę */
+      max-height: 100%;
+      overflow-y: auto;       /* przewijanie w środku, gdy tekst + GIF są wysokie */
+      padding-right: 0.5rem;
+      box-sizing: border-box;
+    }
+
+    .htp-radio {
+      display: none;
+    }
+
+    .htp-chapter {
+      display: none;
+    }
+
+    .htp-radio:checked + .htp-chapter {
+      display: block;
+    }
+
+    .htp-chapter h2 {
+      margin-top: 0;
+      margin-bottom: 0.65rem;
+    }
+
+    .htp-chapter p {
+      margin-top: 0;
+      margin-bottom: 0.9rem;
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+
+    /* Podświetlenie aktywnej pozycji w lewym menu */
+    .htp-screen:has(#ch-1:checked) .htp-nav label[for="ch-1"],
+    .htp-screen:has(#ch-2:checked) .htp-nav label[for="ch-2"],
+    .htp-screen:has(#ch-3:checked) .htp-nav label[for="ch-3"],
+    .htp-screen:has(#ch-4:checked) .htp-nav label[for="ch-4"],
+    .htp-screen:has(#ch-5:checked) .htp-nav label[for="ch-5"],
+    .htp-screen:has(#ch-6:checked) .htp-nav label[for="ch-6"] {
+      border-color: currentColor;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Małe ikony w tekście */
+    .inline-icon {
+      display: inline-block;
+      width: auto;
+      height: 1.15em;
+      margin-inline: 0.2em;
+      vertical-align: -0.15em;
+      image-rendering: pixelated;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    /* GIF w rozdziałach */
+    .tutorial-gif {
+      display: block;
+      width: 100%;
+      max-width: 340px;       /* dopasowane do pionowego kadru rozgrywki, żeby nie było za wielkie */
+      max-height: 45vh;       /* nie wypycha całości poza okno */
+      object-fit: contain;
+      margin-top: 0.6rem;
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+
+    @media (max-width: 680px) {
+      .htp-screen {
+        width: 96vw;
+        max-height: 92vh;
+      }
+
+      .htp-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* --- plansza --- */
     .board {
       --n: 5;
