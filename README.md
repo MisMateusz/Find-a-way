@@ -50,12 +50,22 @@ Do poruszania można użyć strzałek, lub klawiszy literowych wsad. Jednak przy
 ![demo](docs/MapperView.png) \
 Jako mapper widzisz całą mapę i aktualne ustawienie bloczków. Aby obrócić wybrany bloczek należy na niego kliknąć. Miejsce kliknięcia na bloczek ma znaczenie, klikając w prawą połowe obracasz w prawo, lewą strone w lewo. Żółta strzałka to wyjście do którego prowadzisz drugą osobe.
 
+### Wskazówki
+W sekcji wskazówek gracze mogą zapoznać się z podstawowymi zasadami gry. \
+Treść:
+* Wprowadzenie
+* Cel gry
+* Hostowanie
+* Twórca mapy (Mapper)
+* Odkrywca (Explorer)
+* Ranking
+
+### Tryb skupienia (Focus mode)
+Z myślą o osobach, którym trudność sprawia dostrzeżenie niewielkich elementów, dodaliśmy tryb skupienia. Pozwala on obu graczom powiększyć planszę, dzięki czemu poszczególne pola stają się znacznie lepiej widoczne.
+
 ### Chat
 ![demo](docs/ChatView.png) \
 Gracze mają możliwość komunikacji między sobą. Czat ma ograniczoną historie do 10 wiadomości oraz 50 liter na jedną wiadomość.
-
-### Tipy
-(IN PROGRESS)
 
 ### Ustawienia
 ![demo](docs/SettingsView.png) \
@@ -117,6 +127,19 @@ As an Explorer, you can only see the tiles surrounding your character. The red e
 ![demo](docs/MapperView.png) \
 As a Mapper, you can see the entire map and the current tile arrangements. To rotate a tile, simply click on it. The position of the click matters: Clicking the right half of a tile rotates it clockwise. Clicking the left half rotates it counterclockwise. The yellow arrow indicates the exit you must guide the other player towards.
 
+### Tips
+In tips player can get simple know-how before game. \
+Content:
+* Introduction
+* Game Objective
+* Hosting
+* Mapper
+* Exlorer
+* Leaderboard
+
+### Focus mode
+For those who struggle with seeing small tiles we added focus mode where both players can enlarge the board, so tiles will be much more visible.
+
 ### Chat
 ![demo](docs/ChatView.png) \
 Players can communicate with each other using the built-in chat.
@@ -124,8 +147,6 @@ The chat has the following limitations:
 * Message history is limited to 10 messages. 
 * Each message can contain up to 50 characters.
 
-### Tips
-(IN PROGRESS)
 
 ### Settings
 ![demo](docs/SettingsView.png) \
