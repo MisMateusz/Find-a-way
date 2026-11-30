@@ -415,6 +415,15 @@
     #lobby-summary { display: grid; gap: 8px; }
     #sum-role, #sum-level { color: var(--exit); }
 
+    #copyright_and_version {
+      position: fixed;
+      bottom: 0.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--light);
+    }
+
     @media (min-aspect-ratio: 1/1) {
       #app.focus { max-width: none; padding: 2.75rem 8px 8px; }
       #app.focus [data-screen="mapper"],
