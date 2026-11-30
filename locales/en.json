@@ -81,7 +81,7 @@
     "ch4Title": "Mapper",
     "ch4Desc": "As the Mapper, you see the entire map and can rotate tiles by clicking their left or right side. You cannot see the Explorer or traps, so keep communicating to stay on the same page. Here is how it looks in action:",
     "ch5Title": "Explorer",
-    "ch5Desc": "As the Explorer, you only see the tiles right next to you, along with traps that are hidden from the Mapper. Move using WASD (you can rebind keys in the settings) or arrows below. It looks like this:",
+    "ch5Desc": "As the Explorer, you only see the tiles right next to you, along with traps that are hidden from the Mapper. Move using WASD (also QEZC on Expert) (you can rebind keys in the settings) or arrows below. It looks like this:",
     "ch6Title": "Leaderboard",
     "ch6Desc": "The fastest times for each difficulty level are saved on the leaderboard. Beat existing records to claim a spot at the top. Simple?",
     "back": "Exit"
