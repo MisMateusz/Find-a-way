@@ -8,6 +8,11 @@ import { NetService, validMessage, type msg } from './core/net';
 import { GameView } from './core/view';
 import { Chat } from './core/chat';
 
+const ROLE_KEYS: Record<string, string> = { mapper: 'lobby.roles.mapper', explorer: 'lobby.roles.explorer', random: 'lobby.roles.random' };
+const LEVEL_KEYS: Record<string, string> = { '5': 'lobby.level.easy', '7': 'lobby.level.medium', '9': 'lobby.level.hard', '11': 'lobby.level.expert', random: 'lobby.level.random' };
+
+const LANDSCAPE = window.matchMedia('(min-aspect-ratio: 1/1)');
+
 type Screen = 'home' | 'lobby' | 'mapper' | 'explorer' | 'result' | 'leaderboard' | 'privacy' | 'settings' | 'howtoplay';
 
 // Klasa GameSession 
@@ -20,13 +25,14 @@ export class GameSession {
   overlayReturn: Screen = 'home';
   isHost = false;
   assignedRole: 'mapper' | 'explorer' = 'explorer';
-  guestVote?: string;
+  lobbyView = { role: '', level: '' };
   secondNick?: string;
   lastMs = 0;
   keys: Record<Dir, string> = loadKeys();
   consent = loadConsent();
   capturing: Dir | null = null;
   drawKeys = () => {};
+  focus = false;
   chat = new Chat((text) => this.net.send({ t: 'chat', text }));
 
   constructor() {
@@ -60,7 +66,10 @@ export class GameSession {
       if (this.state?.timerId) clearInterval(this.state.timerId);
     }
 
-    document.getElementById('app')!.classList.toggle('wide', name === 'leaderboard');
+    document.getElementById('app')!.classList.toggle('wide', name === 'leaderboard' || name === 'howtoplay');
+    const inGame = name === 'mapper' || name === 'explorer';
+    document.getElementById('open-focus')?.toggleAttribute('hidden', !inGame);
+    if (!inGame) this.setFocus(false);
     this.chat.setVisible(this.net.connected && ['lobby', 'mapper', 'explorer', 'result'].includes(name));
     if (name !== 'home' && name !== 'lobby') this.setInfo('');
     if (name !== 'settings') {
@@ -78,6 +87,9 @@ export class GameSession {
 
     if (name === 'lobby') {
       document.getElementById('role-set')!.hidden = !this.isHost;
+      document.getElementById('level-set')!.hidden = !this.isHost;
+      document.getElementById('lobby-summary')!.hidden = this.isHost;
+      this.renderSummary();
       this.updateLobbyStatus();
     }
 
@@ -93,6 +105,12 @@ export class GameSession {
       document.querySelectorAll<HTMLElement>('.diag').forEach((b) => (b.hidden = !this.state.maze.ext));
       this.startTimer('#timer2');
     }
+  }
+
+  renderSummary() {
+    const label = (keys: Record<string, string>, v: string) => (keys[v] ? t(keys[v]).trim() : '---');
+    document.getElementById('sum-role')!.textContent = label(ROLE_KEYS, this.lobbyView.role);
+    document.getElementById('sum-level')!.textContent = label(LEVEL_KEYS, this.lobbyView.level);
   }
 
   updateLobbyStatus() {
@@ -214,10 +232,12 @@ export class GameSession {
       case 'player-join':
         this.secondNick = m.nick;
         this.updateLobbyStatus();
+        this.sendSettings();
         break;
-      
-      case 'vote':
-        this.guestVote = m.level;
+
+      case 'settings':
+        this.lobbyView = { role: m.role, level: m.level };
+        this.renderSummary();
         break;
 
       case 'refresh_top':
@@ -278,9 +298,11 @@ export class GameSession {
     );
   }
 
-  sendVote() {
-    const level = document.querySelector<HTMLInputElement>('input[name="level"]:checked')?.value ?? '5';
-    this.net.send({ t: 'vote', level });
+  sendSettings() {
+    const pick = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';
+    const mine = pick('role');
+    const role = mine === 'mapper' ? 'explorer' : mine === 'explorer' ? 'mapper' : mine;
+    this.net.send({ t: 'settings', role, level: pick('level') });
   }
 
   startNewGame() {
@@ -294,9 +316,7 @@ export class GameSession {
     this.assignedRole = hostRole;
     const guestRole: 'mapper' | 'explorer' = hostRole === 'mapper' ? 'explorer' : 'mapper';
 
-    const hostVote = document.querySelector<HTMLInputElement>('input[name="level"]:checked')?.value ?? '5';
-    const votes = [hostVote, this.guestVote ?? hostVote];
-    this.settings.difficulty = votes[Math.floor(Math.random() * votes.length)];
+    this.settings.difficulty = document.querySelector<HTMLInputElement>('input[name="level"]:checked')?.value ?? '5';
 
     const size = this.settings.getMazeSize();
     this.state = new GameState(size);
@@ -366,6 +386,14 @@ export class GameSession {
     };
   }
 
+  setFocus(on: boolean) {
+    if (on && !LANDSCAPE.matches) return;
+    this.focus = on;
+    document.getElementById('app')!.classList.toggle('focus', on);
+    const icon = document.getElementById('focus-icon') as HTMLImageElement | null;
+    if (icon) icon.src = `${import.meta.env.BASE_URL}${on ? 'zoomed.png' : 'unzoomed.png'}`;
+  }
+
   initListeners() {
 
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((btn) => {
@@ -374,6 +402,11 @@ export class GameSession {
 
     document.getElementById('open-settings')?.addEventListener('click', () => {
       this.show('settings');
+    });
+
+    document.getElementById('open-focus')?.addEventListener('click', () => this.setFocus(!this.focus));
+    LANDSCAPE.addEventListener('change', (e) => {
+      if (!e.matches) this.setFocus(false);
     });
 
     document.getElementById('open-info')?.addEventListener('click', () => {
@@ -404,14 +437,12 @@ export class GameSession {
       }
 
       this.isHost = true;
-      this.guestVote = undefined;
       this.secondNick = undefined;
       this.chat.clear();
       codeEl.textContent = '…';
       this.net.host(
         (code) => (codeEl.textContent = code),
         () => {
-          this.guestVote = undefined;
           this.secondNick = undefined;
           this.show('lobby');
           this.updateLobbyStatus();
@@ -451,11 +482,11 @@ export class GameSession {
       }
       
       this.isHost = false;
+      this.lobbyView = { role: '', level: '' };
       this.chat.clear();
       this.net.join(code, () => {
         codeEl.textContent = code;
         this.show('lobby');
-        this.sendVote();
         
         if (this.net.connected) {
           this.net.send({ t: 'player-join', nick: nickVal });
@@ -463,9 +494,9 @@ export class GameSession {
       });
     });
 
-    document.querySelectorAll<HTMLInputElement>('input[name="level"]').forEach((r) =>
+    document.querySelectorAll<HTMLInputElement>('input[name="role"], input[name="level"]').forEach((r) =>
       r.addEventListener('change', () => {
-        if (!this.isHost) this.sendVote();
+        if (this.isHost) this.sendSettings();
       }),
     );
 
@@ -512,6 +543,12 @@ export class GameSession {
           keysPanel.hidden = true;
           this.capturing = null;
           this.drawKeys();
+          return;
+        }
+
+        if (this.focus) {
+          e.preventDefault();
+          this.setFocus(false);
           return;
         }
 

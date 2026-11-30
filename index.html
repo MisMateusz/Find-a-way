@@ -8,6 +8,9 @@
   </head>
   <body>
     <div class="top-bar" aria-label="Quick actions">
+      <button type="button" id="open-focus" class="icon-btn secondary" aria-label="Focus mode" title="Focus mode" hidden>
+        <img src="unzoomed.png" alt="Focus mode" id="focus-icon">
+      </button>
       <button type="button" id="open-chat" class="icon-btn secondary" aria-label="Chat" title="Chat" hidden><img src="chat.png" alt="Chat"></button>
       <button type="button" id="open-info" class="icon-btn secondary" aria-label="Tips" title="Tips"><img src="tips.png" alt="tips"></button>
       <button type="button" id="open-settings" class="icon-btn secondary" aria-label="Settings" title="Settings"><img src="settings.png" alt="Settings"></button>
@@ -31,10 +34,83 @@
           </div>
       </section>
       <!-- EKRAN: how to play -->
-      <section class="screen" data-screen="howtoplay" hidden>
-          <h2 data-i18n="howtoplay.title">How to play</h2>
-          <button type="button" id="howtoplay-back" class="secondary" data-i18n="howtoplay.back">Back</button>
-      </section>
+      <section class="screen htp-screen" data-screen="howtoplay" hidden>
+        <header class="htp-header">
+        <h1 data-i18n="howtoplay.title">How to play</h1>
+        <button type="button" id="howtoplay-back" class="secondary" data-i18n="howtoplay.back">Back</button>
+      </header>
+
+      <div class="htp-layout">
+        <!-- Lewy panel z rozdziałami -->
+        <nav class="htp-nav" aria-label="Chapters">
+          <label for="ch-1" class="htp-nav-item" data-i18n="howtoplay.ch1Title">Introduction</label>
+          <label for="ch-2" class="htp-nav-item" data-i18n="howtoplay.ch2Title">Game objective</label>
+          <label for="ch-3" class="htp-nav-item" data-i18n="howtoplay.ch3Title">Hosting</label>
+          <label for="ch-4" class="htp-nav-item" data-i18n="howtoplay.ch4Title">Mapper</label>
+          <label for="ch-5" class="htp-nav-item" data-i18n="howtoplay.ch5Title">Explorer</label>
+          <label for="ch-6" class="htp-nav-item" data-i18n="howtoplay.ch6Title">Leaderboard</label>
+        </nav>
+
+        <!-- Prawa strona: widoczny tylko jeden zaznaczony rozdział -->
+        <div class="htp-content">
+          <input type="radio" name="htp-chapter" id="ch-1" class="htp-radio" checked>
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch1Title">Introduction</h2>
+            <p data-i18n="howtoplay.ch1Desc">Find-a-way is a two-player co-op game where one player sees the full layout and the other navigates through it. Check out the basics below.</p>
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-2" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch2Title">Game objective</h2>
+            <p>
+              <span data-i18n="howtoplay.ch2Desc1">Work together to escape the maze as fast as possible. Reach the exit</span>
+              <span class="nowrap"> <img src="/marks/exit.png" alt="exit" class="inline-icon"></span>
+              <span data-i18n="howtoplay.ch2Desc2">and watch out for traps</span>
+              <span class="nowrap"> <img src="/marks/warning.png" alt="trap" class="inline-icon"></span>
+              <span data-i18n="howtoplay.ch2Desc3">— only the Explorer can see them.</span>
+            </p>
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-3" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch3Title">Hosting</h2>
+            <p data-i18n="howtoplay.ch3Desc1">
+              The host enters a nickname, creates a lobby, copies the room code, and shares it with the other player:
+            </p>
+            <img src="/howtoplay/host.gif" alt="Host creates lobby" class="tutorial-gif"><br>
+            <p data-i18n="howtoplay.ch3Desc2">
+              The second player enters the code to join the lobby:
+            </p>
+            <img src="/howtoplay/join.gif" alt="Player joins lobby" class="tutorial-gif"><br>
+            <p data-i18n="howtoplay.ch3Desc3">Once both players are in, the host picks the difficulty and roles, then starts the match.</p>
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-4" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch4Title">Mapper</h2>
+            <p data-i18n="howtoplay.ch4Desc">
+              As the Mapper, you see the entire map and can rotate tiles by clicking their left or right side. You cannot see the Explorer or traps, so keep communicating to stay on the same page. Here is how it looks in action:
+            </p>
+            <img src="/howtoplay/mapper.gif" alt="Mapper gameplay" class="tutorial-gif">
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-5" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch5Title">Explorer</h2>
+            <p data-i18n="howtoplay.ch5Desc">
+              As the Explorer, you only see the tiles right next to you, along with traps that are hidden from the Mapper. Move using WASD (you can rebind keys in the settings) or arrows below. It looks like this:
+            </p>
+            <img src="/howtoplay/explorer.gif" alt="Explorer gameplay" class="tutorial-gif">
+          </article>
+
+          <input type="radio" name="htp-chapter" id="ch-6" class="htp-radio">
+          <article class="htp-chapter">
+            <h2 data-i18n="howtoplay.ch6Title">Leaderboard</h2>
+            <p data-i18n="howtoplay.ch6Desc">The fastest times for each difficulty level are saved on the leaderboard. Beat existing records to claim a spot at the top. Simple?</p>
+          </article>
+        </div>
+      </div>
+    </section>
       <!-- EKRAN: settings -->
       <section class="screen" data-screen="settings" hidden>
         <h2 data-i18n="settings.title">Settings</h2>
@@ -79,13 +155,17 @@
         <p data-i18n="lobby.codeLabel">Lobby code:</p>
         <p class="code" id="lobby-code">HI4UNU</p>
         <p id="lobby-status" class="lead" data-i18n="lobby.waiting">Waiting for the second player…</p>
+        <div id="lobby-summary" hidden>
+          <p><span data-i18n="lobby.summary.role">Your role:</span> <span id="sum-role">---</span></p>
+          <p><span data-i18n="lobby.summary.level">Chosen difficulty:<br /></span> <span id="sum-level">---</span></p>
+        </div>
         <fieldset id="role-set">
           <legend data-i18n="lobby.roles.legend">Roles</legend>
           <label><input type="radio" name="role" value="mapper" /><span data-i18n="lobby.roles.mapper"> Mapper</span></label>
           <label><input type="radio" name="role" value="explorer" /><span data-i18n="lobby.roles.explorer">Explorer </span></label>
           <label><input type="radio" name="role" value="random" /><span data-i18n="lobby.roles.random"> Random </span></label>
         </fieldset>
-        <fieldset>
+        <fieldset id="level-set">
           <legend>Level</legend>
           <label><input type="radio" name="level" value="5" /><span data-i18n="lobby.level.easy"> Easy (5x5) </span></label>
           <label><input type="radio" name="level" value="7" /><span data-i18n="lobby.level.medium"> Medium (7x7) </span></label>

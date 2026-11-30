@@ -9,14 +9,14 @@ export type msg =
 | { t: 'init', role: 'mapper' | 'explorer', maze: Labirynth } 
 | { t: 'rotation', i: number, rotation: number }
 | { t: 'player-join', nick: string }
-| { t: 'vote', level: string }
+| { t: 'settings', role: string, level: string }
 | {t: 'refresh_top'}
 | { t: 'chat', text: string }
 | { t: 'end', result: 'win' | 'trap' };
 
 const ID_PREFIX = 'findaway-';
 const PEER_TIMEOUT = 10000;
-const NO_BACKUP = 'Backup server is unavailable or paused for this month. Try another browser or network, or come back later.';
+const NO_BACKUP = t('connection.noBackup');
 
 type RtPacket = { k: 'hello' | 'welcome' | 'data'; gid: string; m?: msg };
 
@@ -36,8 +36,8 @@ export function validMessage(m: msg, isHost: boolean, sender: 'mapper' | 'explor
       return sender === 'mapper' && Number.isInteger(m.i) && m.i >= 0 && m.i < tileCount && (m.rotation === 90 || m.rotation === -90);
     case 'end':
       return sender === 'explorer' && (m.result === 'win' || m.result === 'trap');
-    case 'vote':
-      return isHost && ['5', '7', '9', '11', 'random'].includes(m.level);
+    case 'settings':
+      return !isHost && ['mapper', 'explorer', 'random', ''].includes(m.role) && ['5', '7', '9', '11', 'random', ''].includes(m.level);
     case 'player-join':
       return isHost && typeof m.nick === 'string';
     case 'refresh_top':
@@ -78,7 +78,7 @@ export class NetService {
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const code = Array.from({ length: 6 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
     onCode(code);
-    this.status('Creating lobby...');
+    this.status(t('connection.creatingServer'));
     if (this.relayOnly) {
       this.listenRealtime(code, sid, true);
       return;
@@ -115,7 +115,7 @@ export class NetService {
     this.onOpenCb = onOpen;
     const sid = this.session;
     if (this.relayOnly) {
-      this.status('Connecting through the server...');
+      this.status(t('connection.server'));
       this.joinRealtime(code, sid);
       return;
     }
@@ -236,7 +236,7 @@ export class NetService {
   private lost() {
     this.close();
     this.onClose();
-    this.status('Connection lost.', true);
+    this.status(t('connection.lost'), true);
   }
 
   private fail(text: string) {

@@ -11,6 +11,17 @@
     "join": "Join",
     "leaderboard": "Leaderboard"
   },
+  "privacy": {
+    "title": "Privacy notice",
+    "part1": "With a direct connection, the other player can see your IP address.",
+    "part2": "Servers involved: PeerJS (sees your IP and the lobby code), Supabase (public leaderboard with nicknames and times, and the secure connection) and GitHub Pages (hosting).",
+    "part3": "The secure connection sends game messages through the Supabase server, so the other player does not see your IP address. However, this way has set maximum games per month.",
+    "part4": "Do not use your real name as a nickname.",
+    "part5": "Do not share your code to random players.",
+    "accept": "Accept",
+    "deny1": "Deny, use secure connection",
+    "deny2": "Deny"
+  },
   "lobby": {
     "title": "Lobby",
     "codeLabel": "Lobby code:",
@@ -30,6 +41,9 @@
       "expert": "Expert (11x11)",
       "random": "Random"
     },
+    "summary": { 
+      "role": "Your role:", 
+      "level": "Chosen difficulty:" },
     "start": "Start"
   },
   "mapper": {
@@ -54,6 +68,22 @@
   },
   "howtoplay": {
     "title": "How to play",
+    "ch1Title": "Introduction",
+    "ch1Desc": "Find-a-way is a two-player co-op game where one player sees the full layout and the other navigates through it. Check out the basics in other chapters.",
+    "ch2Title": "Game objective",
+    "ch2Desc1": "Work together to escape the maze as fast as possible. Reach the exit ",
+    "ch2Desc2": "and watch out for traps ",
+    "ch2Desc3": "as only the Explorer can see them.",
+    "ch3Title": "Hosting",
+    "ch3Desc1": "The host enters a nickname, creates a lobby, copies the room code, and shares it with the other player:",
+    "ch3Desc2": "The second player enters the code to join the lobby:",
+    "ch3Desc3": "Once both players are in, the host picks the difficulty and roles, then starts the game.",
+    "ch4Title": "Mapper",
+    "ch4Desc": "As the Mapper, you see the entire map and can rotate tiles by clicking their left or right side. You cannot see the Explorer or traps, so keep communicating to stay on the same page. Here is how it looks in action:",
+    "ch5Title": "Explorer",
+    "ch5Desc": "As the Explorer, you only see the tiles right next to you, along with traps that are hidden from the Mapper. Move using WASD (also QEZC on Expert) (you can rebind keys in the settings) or arrows below. It looks like this:",
+    "ch6Title": "Leaderboard",
+    "ch6Desc": "The fastest times for each difficulty level are saved on the leaderboard. Beat existing records to claim a spot at the top. Simple?",
     "back": "Exit"
   },
   "settings": {
@@ -85,6 +115,11 @@
   },
   "connection": {
     "trying":"Trying to connect...",
-    "tryingAnother": "Trying another server..."
+    "tryingAnother": "Trying another server...",
+    "creatingServer": "Creating lobby...",
+    "noBackup": "Backup server is unavailable or paused for this month. Try another browser or network, or come back later.",
+    "lost": "Connection lost.",
+    "server": "Connecting through the server..."
   }
-}
+  
+  }
