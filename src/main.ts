@@ -63,7 +63,7 @@ export class GameSession {
       if (this.state?.timerId) clearInterval(this.state.timerId);
     }
 
-    document.getElementById('app')!.classList.toggle('wide', name === 'leaderboard');
+    document.getElementById('app')!.classList.toggle('wide', name === 'leaderboard' || name === 'howtoplay');
     this.chat.setVisible(this.net.connected && ['lobby', 'mapper', 'explorer', 'result'].includes(name));
     if (name !== 'home' && name !== 'lobby') this.setInfo('');
     if (name !== 'settings') {
