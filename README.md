@@ -1,5 +1,10 @@
 # Find-a-way
 
+## Prepared documentation translations:
+* [Polski](#polski)
+* [English](#english)
+
+
 ## Polski
 ## Opis Projektu
  Aplikacja to prosta gra, która polega na przejściu labiryntu.\
@@ -78,7 +83,6 @@ Aby zmienić preferowane klawisze literowe do przejścia labirynu należy klikn�
 
 
 ## English
-
 ## Project Description
 The application is a simple game in which players must navigate through a maze. \
 There are two roles in the game: \
