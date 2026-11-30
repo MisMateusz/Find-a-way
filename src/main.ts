@@ -11,6 +11,8 @@ import { Chat } from './core/chat';
 const ROLE_KEYS: Record<string, string> = { mapper: 'lobby.roles.mapper', explorer: 'lobby.roles.explorer', random: 'lobby.roles.random' };
 const LEVEL_KEYS: Record<string, string> = { '5': 'lobby.level.easy', '7': 'lobby.level.medium', '9': 'lobby.level.hard', '11': 'lobby.level.expert', random: 'lobby.level.random' };
 
+const LANDSCAPE = window.matchMedia('(min-aspect-ratio: 1/1)');
+
 type Screen = 'home' | 'lobby' | 'mapper' | 'explorer' | 'result' | 'leaderboard' | 'privacy' | 'settings' | 'howtoplay';
 
 // Klasa GameSession 
@@ -30,6 +32,7 @@ export class GameSession {
   consent = loadConsent();
   capturing: Dir | null = null;
   drawKeys = () => {};
+  focus = false;
   chat = new Chat((text) => this.net.send({ t: 'chat', text }));
 
   constructor() {
@@ -64,6 +67,9 @@ export class GameSession {
     }
 
     document.getElementById('app')!.classList.toggle('wide', name === 'leaderboard' || name === 'howtoplay');
+    const inGame = name === 'mapper' || name === 'explorer';
+    document.getElementById('open-focus')?.toggleAttribute('hidden', !inGame);
+    if (!inGame) this.setFocus(false);
     this.chat.setVisible(this.net.connected && ['lobby', 'mapper', 'explorer', 'result'].includes(name));
     if (name !== 'home' && name !== 'lobby') this.setInfo('');
     if (name !== 'settings') {
@@ -380,6 +386,14 @@ export class GameSession {
     };
   }
 
+  setFocus(on: boolean) {
+    if (on && !LANDSCAPE.matches) return;
+    this.focus = on;
+    document.getElementById('app')!.classList.toggle('focus', on);
+    const icon = document.getElementById('focus-icon') as HTMLImageElement | null;
+    if (icon) icon.src = `${import.meta.env.BASE_URL}${on ? 'zoomed.png' : 'unzoomed.png'}`;
+  }
+
   initListeners() {
 
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((btn) => {
@@ -388,6 +402,11 @@ export class GameSession {
 
     document.getElementById('open-settings')?.addEventListener('click', () => {
       this.show('settings');
+    });
+
+    document.getElementById('open-focus')?.addEventListener('click', () => this.setFocus(!this.focus));
+    LANDSCAPE.addEventListener('change', (e) => {
+      if (!e.matches) this.setFocus(false);
     });
 
     document.getElementById('open-info')?.addEventListener('click', () => {
@@ -524,6 +543,12 @@ export class GameSession {
           keysPanel.hidden = true;
           this.capturing = null;
           this.drawKeys();
+          return;
+        }
+
+        if (this.focus) {
+          e.preventDefault();
+          this.setFocus(false);
           return;
         }
 
