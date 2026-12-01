@@ -82,6 +82,7 @@
       border: 3px solid var(--ink);
       box-shadow: inset 3px 3px 0 var(--light), inset -3px -3px 0 var(--mortar);
       cursor: pointer;
+      width: 100%;
     }
     #create {
       display: block;
@@ -415,6 +416,28 @@
     #open-chat.unread { box-shadow: 0 0 0 3px var(--exit); }
     #lobby-summary { display: grid; gap: 8px; }
     #sum-role, #sum-level { color: var(--exit); }
+    a {  text-decoration: none; }
+    #feedback-link {
+      font: 700 18px var(--font);
+      padding: 10px 16px;
+      color: var(--ink);
+      background: var(--brick);
+      border: 3px solid var(--ink);
+      box-shadow: inset 3px 3px 0 var(--light), inset -3px -3px 0 var(--mortar);
+      cursor: pointer;
+      width: 100%;
+      margin: 8px 0;
+      text-align: center;
+    }
+    #feedback-link:hover {
+      background: var(--mid);
+    }
+    #feedback-link:active {
+      box-shadow: inset -3px -3px 0 var(--light), inset 3px 3px 0 var(--mortar);
+    }
+    #feedback-link:visited {
+      color: var(--ink);
+    }
 
     #copyright_and_version {
       position: fixed;
