@@ -4,8 +4,7 @@ name: Deploy static content to Pages
 
 on:
   push:
-    branches: ['blank']
-    
+    branches: ['main']
 
   workflow_dispatch:
 
