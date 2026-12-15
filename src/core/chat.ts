@@ -54,11 +54,15 @@ export class Chat {
     this.btn.classList.remove('unread');
   }
 
-  receive(text: string) {
+  private getmyNick() {
+    return document.querySelector<HTMLInputElement>('#nick')!.value.trim();
+  }
+
+  receive(text: string, theirnick: string="brochacho") {
     const now = Date.now();
     if (now - this.lastIn < MIN_IN_GAP_MS) return;
     this.lastIn = now;
-    this.add(tr('chat.them', 'Partner'), text.slice(0, MAX_LEN));
+    this.add(tr('chat.them', theirnick), text.slice(0, MAX_LEN));
     if (!this.open) this.btn.classList.add('unread');
   }
 
@@ -68,7 +72,7 @@ export class Chat {
     if (!text || now - this.lastOut < MIN_OUT_GAP_MS) return;
     this.lastOut = now;
     this.send(text);
-    this.add(tr('chat.me', 'You'), text);
+    this.add(tr('chat.me', this.getmyNick()), text);
     this.input.value = '';
   }
 

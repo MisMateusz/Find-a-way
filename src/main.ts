@@ -27,6 +27,7 @@ export class GameSession {
   assignedRole: 'mapper' | 'explorer' = 'explorer';
   lobbyView = { role: '', level: '' };
   secondNick?: string;
+  nickVal = document.querySelector<HTMLInputElement>('#nick')!.value.trim();
   lastMs = 0;
   keys: Record<Dir, string> = loadKeys();
   consent = loadConsent();
@@ -115,11 +116,10 @@ export class GameSession {
 
   updateLobbyStatus() {
     const connected = this.net.connected;
-
     const statusEl = document.getElementById('lobby-status');
     if (statusEl) {
-      statusEl.textContent = !this.isHost || connected
-        ? t('lobby.connected')
+      statusEl.textContent = connected
+        ? t('lobby.connected', { nick: this.secondNick ?? 'brochacho'})
         : t('lobby.waiting');
     }
 
@@ -245,7 +245,7 @@ export class GameSession {
         break;
 
       case 'chat':
-        this.chat.receive(m.text);
+        this.chat.receive(m.text, this.secondNick);
         break;
         
       case 'end':
@@ -443,9 +443,11 @@ export class GameSession {
       this.net.host(
         (code) => (codeEl.textContent = code),
         () => {
-          this.secondNick = undefined;
           this.show('lobby');
           this.updateLobbyStatus();
+          if (this.net.connected) {
+            this.net.send({ t: 'player-join', nick: nick1 });
+          }
         },
       );
       this.show('lobby');

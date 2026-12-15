@@ -39,7 +39,7 @@ export function validMessage(m: msg, isHost: boolean, sender: 'mapper' | 'explor
     case 'settings':
       return !isHost && ['mapper', 'explorer', 'random', ''].includes(m.role) && ['5', '7', '9', '11', 'random', ''].includes(m.level);
     case 'player-join':
-      return isHost && typeof m.nick === 'string';
+      return typeof m.nick === 'string';
     case 'refresh_top':
       return !isHost;
     case 'chat':

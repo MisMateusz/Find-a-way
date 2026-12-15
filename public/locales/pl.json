@@ -26,7 +26,7 @@
     "title": "Poczekalnia",
     "codeLabel": "Kod pokoju:",
     "waiting": "Oczekiwanie na drugiego gracza…",
-    "connected": "Drugi gracz dołaczył do lobby.",
+    "connected": "{nick} dołaczył/a do lobby.",
     "roles": {
       "legend": "Role",
       "mapper": "Mapper",
