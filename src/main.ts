@@ -1,6 +1,6 @@
 import './style.css';
 import type { DirExt as Dir } from './core/tiles';
-import { saveResult, topResults } from './core/db';
+import { topResults } from './core/db';
 import { t, setLanguage } from './core/i18n';
 import { DEFAULT_KEYS, loadKeys, saveKeys, loadConsent, saveConsent } from './core/storage';
 import { GameState, Labirynth, LobbySetting } from './core/game';
@@ -15,7 +15,7 @@ const LANDSCAPE = window.matchMedia('(min-aspect-ratio: 1/1)');
 
 type Screen = 'home' | 'lobby' | 'mapper' | 'explorer' | 'result' | 'leaderboard' | 'privacy' | 'settings' | 'howtoplay';
 
-// Klasa GameSession 
+// Klasa GameSession
 export class GameSession {
   settings = new LobbySetting();
   net = new NetService();
@@ -34,6 +34,7 @@ export class GameSession {
   capturing: Dir | null = null;
   drawKeys = () => {};
   focus = false;
+  starting = false;
   chat = new Chat((text) => this.net.send({ t: 'chat', text }));
 
   constructor() {
@@ -46,9 +47,7 @@ export class GameSession {
 
   show(name: Screen) {
     const isOverlay = name === 'settings' || name === 'howtoplay';
-    const wasOverlay =
-    this.currentScreen === 'settings' ||
-    this.currentScreen === 'howtoplay' ;
+    const wasOverlay = this.currentScreen === 'settings' || this.currentScreen === 'howtoplay';
 
     if (!isOverlay && !wasOverlay && this.currentScreen !== name) {
       this.previousScreen = this.currentScreen;
@@ -58,7 +57,7 @@ export class GameSession {
     }
 
     this.currentScreen = name;
-    
+
     document.querySelectorAll<HTMLElement>('.screen').forEach((s) => (s.hidden = s.dataset.screen !== name));
     const topBar = document.querySelector<HTMLElement>('.top-bar');
     if (topBar) topBar.hidden = name === 'privacy';
@@ -73,14 +72,8 @@ export class GameSession {
     if (!inGame) this.setFocus(false);
     this.chat.setVisible(this.net.connected && ['lobby', 'mapper', 'explorer', 'result'].includes(name));
     if (name !== 'home' && name !== 'lobby') this.setInfo('');
-    if (name !== 'settings') {
-      document.getElementById('keys-panel')!.hidden = true;
-        this.capturing = null;
-    }
-    if (name !== 'explorer') {
-      document.getElementById('keys-panel')!.hidden = true;
-      this.capturing = null;
-    }
+    document.getElementById('keys-panel')?.setAttribute('hidden', '');
+    this.capturing = null;
 
     if (name === 'leaderboard') {
       this.loadLeaderboard();
@@ -94,14 +87,12 @@ export class GameSession {
       this.updateLobbyStatus();
     }
 
-    if (name === 'mapper') {
-      if (!this.state) this.startNewGame();
+    if (name === 'mapper' && this.state) {
       GameView.renderMapper(this.state, '#board-mapper');
       this.startTimer('#timer1');
     }
 
-    if (name === 'explorer') {
-      if (!this.state) this.startNewGame();
+    if (name === 'explorer' && this.state) {
       GameView.renderExplorer(this.state, '#board-explorer');
       document.querySelectorAll<HTMLElement>('.diag').forEach((b) => (b.hidden = !this.state.maze.ext));
       this.startTimer('#timer2');
@@ -119,7 +110,7 @@ export class GameSession {
     const statusEl = document.getElementById('lobby-status');
     if (statusEl) {
       statusEl.textContent = connected
-        ? t('lobby.connected', { nick: this.secondNick ?? 'brochacho'})
+        ? t('lobby.connected', { nick: this.secondNick ?? 'brochacho' })
         : t('lobby.waiting');
     }
 
@@ -142,31 +133,32 @@ export class GameSession {
   }
 
   async save() {
-      if (!this.isHost) return;
-      const nick1 = document.querySelector<HTMLInputElement>('#nick')!.value.trim();
-      if (!nick1) return;
+    if (!this.isHost) return;
+    const nick1 = document.querySelector<HTMLInputElement>('#nick')!.value.trim();
+    if (!nick1) return;
 
-      const nick2 = this.secondNick || 'Guest'; 
+    const nick2 = this.secondNick || 'Guest';
 
-      const box = document.getElementById('save-box')!;
-      box.hidden = true;
+    const box = document.getElementById('save-box')!;
+    box.hidden = true;
 
-      const ok = await saveResult({ nick1, nick2, completion_time: this.lastMs}, this.state.maze.size);
-      if (!ok) {
-        this.setInfo(t('errors.saveFailed'), true);
-        box.hidden = false;
-        return;
-      }
-      this.loadTop();
+    const ok = await this.state.save(nick1, nick2, this.lastMs);
+    if (!ok) {
+      this.setInfo(t('errors.saveFailed'), true);
+      box.hidden = false;
+      return;
+    }
+    this.loadTop();
 
-      if (this.net.connected) {
-        this.net.send({ t: 'refresh_top' }); 
-      }
+    if (this.net.connected) {
+      this.net.send({ t: 'refresh_top' });
+    }
   }
 
   finish(result: 'win' | 'trap', notifyNetwork = true) {
     if (this.state?.timerId) clearInterval(this.state.timerId);
-    
+    this.lastMs = this.state.elapsedTime();
+
     if (notifyNetwork && this.net.connected) {
       this.net.send({ t: 'end', result });
     }
@@ -174,15 +166,14 @@ export class GameSession {
     const titleEl = document.getElementById('result-title');
     const textEl = document.getElementById('result-text');
     const timeEl = document.getElementById('result-time');
-    
+
     if (titleEl) titleEl.textContent = result === 'win' ? t('result.winTitle') : t('result.trapTitle');
     if (textEl) textEl.textContent = result === 'win' ? t('result.winText') : t('result.trapText');
-    if (timeEl) timeEl.textContent = this.formatTime(this.state.elapsedTime());
-    
-    this.lastMs = this.state.elapsedTime();
-    if(result==='win') this.save();
-    this.loadTop();
+    if (timeEl) timeEl.textContent = this.formatTime(this.lastMs);
+
     this.show('result');
+    this.loadTop();
+    if (result === 'win') this.save();
   }
 
   move(dir: Dir) {
@@ -247,7 +238,7 @@ export class GameSession {
       case 'chat':
         this.chat.receive(m.text, this.secondNick);
         break;
-        
+
       case 'end':
         this.finish(m.result, false);
         break;
@@ -282,19 +273,19 @@ export class GameSession {
     const rows = await topResults(level);
 
     document.getElementById(listId)!.replaceChildren(
-        ...Array.from({ length: 10 }, (_, i) => {
-            const li = document.createElement('li');
-            const r = rows[i];
+      ...Array.from({ length: 10 }, (_, i) => {
+        const li = document.createElement('li');
+        const r = rows[i];
 
-            if (r) {
-                li.textContent = `${r.nick1} & ${r.nick2} ${this.formatTime(r.completion_time)}`;
-            } else {
-                li.textContent = `---`;
-                li.classList.add('empty');
-            }
+        if (r) {
+          li.textContent = `${r.nick1} & ${r.nick2} ${this.formatTime(r.completion_time)}`;
+        } else {
+          li.textContent = `---`;
+          li.classList.add('empty');
+        }
 
-            return li;
-        })
+        return li;
+      }),
     );
   }
 
@@ -305,26 +296,30 @@ export class GameSession {
     this.net.send({ t: 'settings', role, level: pick('level') });
   }
 
-  startNewGame() {
-    if (!this.isHost) return;
+  async startNewGame() {
+    if (!this.isHost || this.starting) return; // blokada podwójnego kliknięcia
+    this.starting = true;
 
     const roleInput = document.querySelector<HTMLInputElement>('input[name="role"]:checked')?.value;
-    const hostRole = roleInput === 'random' || !roleInput 
-      ? (Math.random() < 0.5 ? 'mapper' : 'explorer') 
-      : (roleInput as 'mapper' | 'explorer');
-    
-    this.assignedRole = hostRole;
-    const guestRole: 'mapper' | 'explorer' = hostRole === 'mapper' ? 'explorer' : 'mapper';
+    const hostRole: 'mapper' | 'explorer' =
+      roleInput === 'random' || !roleInput
+        ? Math.random() < 0.5 ? 'mapper' : 'explorer'
+        : (roleInput as 'mapper' | 'explorer');
 
     this.settings.difficulty = document.querySelector<HTMLInputElement>('input[name="level"]:checked')?.value ?? '5';
 
-    const size = this.settings.getMazeSize();
-    this.state = new GameState(size);
-    this.state.t0 = Date.now();
+    const state = new GameState(this.settings.getMazeSize());
+    await state.start(); // sesja na serwerze + t0
+    this.starting = false;
 
-    this.net.send({ t: 'init', role: guestRole, maze: this.state.maze });
+    // w trakcie czekania ktoś mógł wyjść z lobby
+    if (this.currentScreen !== 'lobby' || !this.net.connected) return;
 
-    this.show(this.assignedRole);
+    this.assignedRole = hostRole;
+    this.state = state;
+    const guestRole: 'mapper' | 'explorer' = hostRole === 'mapper' ? 'explorer' : 'mapper';
+    this.net.send({ t: 'init', role: guestRole, maze: state.maze });
+    this.show(hostRole);
   }
 
   bindKey(d: Dir, key: string) {
@@ -341,7 +336,7 @@ export class GameSession {
     panel.hidden = true;
     document.body.append(panel);
 
-    const arrows: Record<Dir, string> = { N:'up', NE: 'upRight', E: 'right', SE: 'downRight', S: 'down', SW: 'downLeft', W: 'left', NW: 'upLeft'};
+    const arrows: Record<Dir, string> = { N: 'up', NE: 'upRight', E: 'right', SE: 'downRight', S: 'down', SW: 'downLeft', W: 'left', NW: 'upLeft' };
     const fmt = (k: string) => (k === ' ' ? 'SPACE' : k.toUpperCase());
 
     this.drawKeys = () => {
@@ -349,9 +344,8 @@ export class GameSession {
         const row = document.createElement('div');
         row.className = 'keys-row';
         const name = document.createElement('span');
-        name.textContent = arrows[d];
-        const b = document.createElement('button');
         name.textContent = t(`settings.keys.${arrows[d]}`);
+        const b = document.createElement('button');
         b.textContent = this.capturing === d ? '…' : fmt(this.keys[d]);
         b.onclick = () => {
           this.capturing = d;
@@ -395,7 +389,6 @@ export class GameSession {
   }
 
   initListeners() {
-
     document.querySelectorAll<HTMLElement>('[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
     });
@@ -423,7 +416,7 @@ export class GameSession {
 
     document.querySelector('[data-screen="settings"] [data-go]')?.addEventListener('click', (e) => {
       e.preventDefault();
-      e.stopPropagation(); 
+      e.stopPropagation();
       this.show(this.overlayReturn);
     });
 
@@ -477,19 +470,19 @@ export class GameSession {
       e.preventDefault();
       const code = document.querySelector<HTMLInputElement>('#code')!.value.trim().toUpperCase();
       const nickVal = document.querySelector<HTMLInputElement>('#nick')!.value.trim(); // Pobieramy nick z pola
-      
+
       if (!code || !nickVal) {
         this.setInfo(t('errors.needCodeAndNick'), true);
         return;
       }
-      
+
       this.isHost = false;
       this.lobbyView = { role: '', level: '' };
       this.chat.clear();
       this.net.join(code, () => {
         codeEl.textContent = code;
         this.show('lobby');
-        
+
         if (this.net.connected) {
           this.net.send({ t: 'player-join', nick: nickVal });
         }
@@ -507,14 +500,13 @@ export class GameSession {
 
     document.getElementById('board-mapper')?.addEventListener('click', (e) => {
       if (this.assignedRole !== 'mapper') return;
-      const tile = (e.target as HTMLElement).closest<HTMLElement>('.tile');
-      if (!tile) return;
-      const r = tile.getBoundingClientRect();
+      const tileEl = (e.target as HTMLElement).closest<HTMLElement>('.tile');
+      if (!tileEl) return;
+      const r = tileEl.getBoundingClientRect();
       const turn = e.clientX < r.left + r.width / 2 ? -90 : 90;
-      const idx = Number(tile.dataset.i);
-      
-      const t = this.state.maze.tiles[idx];
-      t.rotate(turn);
+      const idx = Number(tileEl.dataset.i);
+
+      this.state.maze.tiles[idx].rotate(turn);
       GameView.renderMapper(this.state, '#board-mapper');
 
       this.net.send({ t: 'rotation', i: idx, rotation: turn });
@@ -560,7 +552,7 @@ export class GameSession {
           return;
         }
       }
-      
+
       if (!document.getElementById('keys-panel')!.hidden) return;
       if (this.currentScreen !== 'explorer' || this.assignedRole !== 'explorer') return;
       const arrows: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S', ArrowLeft: 'W' };
