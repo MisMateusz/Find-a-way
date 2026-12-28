@@ -110,7 +110,7 @@ export class GameSession {
     const statusEl = document.getElementById('lobby-status');
     if (statusEl) {
       statusEl.textContent = connected
-        ? t('lobby.connected', { nick: this.secondNick ?? 'brochacho' })
+        ? (this.isHost ? t('lobby.connected1', { nick: this.secondNick ?? 'brochacho' }) : t('lobby.connected2', { nick: this.secondNick ?? 'brochacho' }))
         : t('lobby.waiting');
     }
 
