@@ -26,7 +26,8 @@
     "title": "Lobby",
     "codeLabel": "Lobby code:",
     "waiting": "Waiting for the second player…",
-    "connected": "Second player connected to lobby.",
+    "connected1": "You joined to {nick}'s lobby.",
+    "connected2": "{nick} joined lobby.",
     "roles": {
       "legend": "Roles",
       "mapper": "Mapper",

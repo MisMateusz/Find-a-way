@@ -14,14 +14,24 @@ export type ResultRow = {
   completion_time: number;
 };
 
-export async function saveResult(row: ResultRow, level: number): Promise<boolean> {
-  try {
-    const { error } = await getClient().from('results' + level).insert(row);
-    if (error) console.error(error);
-    return !error;
-  } catch {
-    return false;
-  }
+export async function startGame(level: number): Promise<string | null> {
+  const { data, error } = await getClient().functions.invoke('submit-results', {
+    body: { action: 'start', table: `results${level}` },
+  });
+  if (error) console.error(error);
+  return data?.sessionId ?? null;
+}
+
+export async function saveResult(
+  row: ResultRow,
+  level: number,
+  sessionId: string,
+): Promise<boolean> {
+  const { error } = await getClient().functions.invoke('submit-results', {
+    body: { ...row, action: 'finish', table: `results${level}`, sessionId },
+  });
+  if (error) console.error(error, await error.context?.text?.().catch(() => ''));
+  return !error;
 }
 
 export async function topResults(level: number): Promise<ResultRow[]> {
